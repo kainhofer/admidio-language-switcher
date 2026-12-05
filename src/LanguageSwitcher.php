@@ -139,17 +139,21 @@ final class LanguageSwitcher
 
     /**
      * The URL of the flag of a language, or an empty string if flags are switched off or there is none.
+     * Without a stored setting (before the plugin update that added it has run) the default of
+     * plugin.json applies.
+     *
+     * @param string $language The Admidio language code, e.g. "de" or "pt-BR", whose flag is wanted.
      */
     public static function getFlagUrl(string $language): string
     {
-        global $gSettingsManager;
-
-        // the setting has no row before the plugin update that added it has run
-        if (!isset(self::FLAGS[$language]) || !$gSettingsManager->has('language_switcher_flags')
-            || !$gSettingsManager->getBool('language_switcher_flags')) {
+        if (!isset(self::FLAGS[$language])) {
             return '';
         }
-        return PluginRegistry::get(self::ID)->getAssetUrl('flags/' . self::FLAGS[$language] . '.svg');
+        $plugin = PluginRegistry::get(self::ID);
+        if (!$plugin->getSettingValues()['language_switcher_flags']) {
+            return '';
+        }
+        return $plugin->getAssetUrl('flags/' . self::FLAGS[$language] . '.svg');
     }
 
     public static function getCookieName(): string
